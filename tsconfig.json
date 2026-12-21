@@ -1,0 +1,33 @@
+{
+	"compilerOptions": {
+		"target": "ESNext",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"lib": [
+			"ESNext"
+		],
+		"paths": {
+			"@utils": [
+				"./src/utils.ts"
+			],
+			"@core/*": [
+				"./src/core/*"
+			]
+		},
+		"strict": true,
+		"esModuleInterop": true,
+		"resolveJsonModule": true,
+		"allowSyntheticDefaultImports": true,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"forceConsistentCasingInFileNames": true,
+		"allowImportingTsExtensions": true,
+		"types": [
+			"bun"
+		]
+	},
+	"include": [
+		"sandstone.config.ts",
+		"src"
+	]
+}

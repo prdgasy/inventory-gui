@@ -1,0 +1,27 @@
+{
+	"name": "sandstone-template",
+	"version": "0.0.1",
+	"description": "A pack created with Sandstone",
+	"type": "module",
+	"module": "src/test.ts",
+	"scripts": {
+		"dev:watch": "sand watch",
+		"dev:build": "sand build",
+		"copy": "sand build && bun ./scripts/copy.ts",
+		"setup": "bun i"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "MIT",
+	"devDependencies": {
+		"@types/bun": "latest",
+		"@types/node": "^26.6.12",
+		"sandstone-cli": "^2.6.9"
+	},
+	"dependencies": {
+		"sandstone": "~1.2.36"
+	},
+	"trustedDependencies": [
+		"@parcel/watcher"
+	]
+}
