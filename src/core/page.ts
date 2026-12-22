@@ -1,10 +1,10 @@
 import { Button } from "@core/button";
 import { Gui } from "@core/gui";
-import { _, Data, DataPointClass, execute, functionCmd, item, ItemPredicate, kill, MCFunction, NBT, raw, rel, Selector, summon, Variable } from "sandstone";
+import { _, Data, DataPointClass, execute, functionCmd, item, ItemPredicate, kill, MCFunction, NBT, NonEmptyString, raw, rel, Selector, summon, Variable } from "sandstone";
 import { ItemType, NAMESPACE } from "@utils";
 
 export class Page {
-	private id: number;
+	public readonly id: number;
 	public readonly buttons: Button[];
 	public filler: ItemType;
 	public gui: Gui;
@@ -17,31 +17,25 @@ export class Page {
 		this.id = Page.nextId++;
 		this.gui = gui;
 
-
+		this.placeFromScore();
 		this.placeFunctions();
 		this.runFunctions();
 	}
 
-	public findClickedBtn() {
-		summon('chest_minecart', rel(0, 0, 0), { Invulnerable: true, Tags: ['this'] });
-		const holder = Selector('@e', {
-			type: 'chest_minecart',
-			tag: 'this',
-			limit: 1,
-			sort: 'nearest'
-		});
-
-		item.replace.entity(holder, 'container.0').from.entity('@s', 'player.cursor');
-		const clickedItem = Data('entity', holder).select('Items[0]');
-		this.runFromButton(clickedItem);
-
-		kill(holder);
+	public switch() {
+		this.gui.pageId.set(this.id);
 	}
 
-
-
-	private pageFnNames(i: number, context: 'place' | 'run') {
+	private pageFnNames(i: number | string, context: 'place' | 'click') {
 		return `${this.gui.folder}/pages/${this.id}/${context}/${i}`;
+	}
+
+	private placeFromScore() {
+		return MCFunction(this.gui.folder + `/pages/${this.id}/place`, () => {
+			for (let i = 0; i < this.buttons.length; i++) {
+				functionCmd(`${NAMESPACE}:${this.pageFnNames(i, 'place')}` as NonEmptyString);
+			}
+		})
 	}
 
 	private placeFunctions() {
@@ -53,23 +47,29 @@ export class Page {
 		}
 	}
 
-	private runFromButton(button: DataPointClass) {
+	public runFromButton(button: DataPointClass) {
 		const data = button.select(`custom_data.${this.gui.id}`);
 
-		const run = MCFunction(this.gui.folder + 'run', () => {
-			raw(`$function ${NAMESPACE}:${this.gui.folder}/pages/${this.id}/$(id)`);
+		const run = MCFunction(this.gui.folder + '/click/run', () => {
+			raw(`$function ${NAMESPACE}:${this.pageFnNames('$(id)', 'click')}`);
 		}, { onConflict: 'ignore' });
 		functionCmd(run, 'with', data);
 	}
 
 	private runFunctions() {
 		for (let i = 0; i < this.buttons.length; i++) {
-			MCFunction(this.pageFnNames(i, 'place'), () => {
+			MCFunction(this.pageFnNames(i, 'click'), () => {
 				const btn = ItemPredicate('stone_pickaxe').match('custom_data', {
-					[NAMESPACE]: { [this.gui.id]: { id: NBT.byte(i) } }
+					[NAMESPACE]: {
+						[this.gui.id]: {
+							button: { id: NBT.byte(i) },
+							gui: true
+						}
+					}
 				});
 
-				execute.if.items.entity('@s', 'player.cursor', btn).run(this.buttons[i].onClick);
+				const onClick = this.buttons[i].onClick;
+				if (onClick) execute.if.items.entity('@s', 'player.cursor', btn).run(onClick);
 			});
 		}
 	}
